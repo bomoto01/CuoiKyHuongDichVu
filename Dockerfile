@@ -27,5 +27,5 @@ ENV SPRING_PROFILES_ACTIVE=supabase
 
 EXPOSE 8080
 
-# Tune JVM memory strictly within Render 512MB Free Tier limit
-ENTRYPOINT ["sh", "-c", "java -Xms64m -Xmx320m -XX:+UseSerialGC -Dserver.port=${PORT} -Dfile.encoding=UTF-8 -jar app.jar"]
+# Tune JVM memory strictly within Render 512MB Free Tier limit and force TLSv1.2 for Supabase Pooler
+ENTRYPOINT ["sh", "-c", "java -Xms64m -Xmx320m -XX:+UseSerialGC -Djdk.tls.client.protocols=TLSv1.2 -Dserver.port=${PORT} -Dfile.encoding=UTF-8 -jar app.jar"]
