@@ -5,8 +5,12 @@ const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('user');
-    return savedUser ? JSON.parse(savedUser) : null;
+    try {
+      const savedUser = localStorage.getItem('user');
+      return savedUser && savedUser !== 'undefined' ? JSON.parse(savedUser) : null;
+    } catch {
+      return null;
+    }
   });
   const [token, setToken] = useState(() => localStorage.getItem('token') || '');
   const [loading, setLoading] = useState(true);
@@ -29,7 +33,15 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (username, password) => {
     const res = await authApi.login({ username, password });
-    const { token: jwtToken, user: userInfo } = res;
+    const jwtToken = res?.token;
+    const userInfo = res?.user || (res?.username ? {
+      username: res.username,
+      tenTK: res.tenTK,
+      role: res.role,
+    } : null);
+    if (!jwtToken || !userInfo) {
+      throw new Error('Phản hồi đăng nhập không hợp lệ từ máy chủ');
+    }
     setToken(jwtToken);
     setUser(userInfo);
     localStorage.setItem('token', jwtToken);
